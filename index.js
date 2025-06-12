@@ -1,6 +1,6 @@
 const express = require('express');
 var cors = require('cors');
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 require('dotenv').config();
 const app = express()
 const port = 3000
@@ -39,6 +39,13 @@ async function run() {
         cursor.limit(+ limit);
       }
       const result = await cursor.toArray();
+      res.send(result);
+    })
+
+    app.get('/services/:id',async(req, res) => {
+      const id = req.params.id;
+      const query = {_id: new ObjectId(id)};
+      const result = await servicesCollection.findOne(query);
       res.send(result);
     })
 
