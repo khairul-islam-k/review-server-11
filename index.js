@@ -7,11 +7,14 @@ const port = 3000
 
 //middle ware 
 app.use(cors());
+app.use(express.json());
 
 
 
 
-const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.rodv5np.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
+//const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.rodv5np.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
+
+ const uri = "mongodb://127.0.0.1:27017";
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(uri, {
@@ -26,6 +29,25 @@ async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
+
+    const servicesCollection = client.db('servicesdb').collection('services');
+
+    app.get('/services', async(req, res) => {
+      const limit = req.query.limit;
+      const cursor = servicesCollection.find();
+      if (limit) {
+        cursor.limit(+ limit);
+      }
+      const result = await cursor.toArray();
+      res.send(result);
+    })
+
+    app.post('/services', async(req, res) => {
+      const newService = req.body;
+      console.log(newService);
+      const result = await servicesCollection.insertOne(newService);
+      res.send(result);
+    })
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
