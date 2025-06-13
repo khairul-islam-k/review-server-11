@@ -31,6 +31,7 @@ async function run() {
     await client.connect();
 
     const servicesCollection = client.db('servicesdb').collection('services');
+    const reviewsCollection = client.db('servicesdb').collection('reviews');
 
     app.get('/services', async(req, res) => {
       const limit = req.query.limit;
@@ -55,6 +56,15 @@ async function run() {
       const result = await servicesCollection.insertOne(newService);
       res.send(result);
     })
+
+    //Review part
+    app.post("/reviews",async(req, res) => {
+      const newReview = req.body;
+      const result = await reviewsCollection.insertOne(newReview);
+      res.send(result);
+    })
+
+
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
