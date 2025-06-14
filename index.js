@@ -12,9 +12,9 @@ app.use(express.json());
 
 
 
-//const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.rodv5np.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
+const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.rodv5np.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
- const uri = "mongodb://127.0.0.1:27017";
+ //const uri = "mongodb://127.0.0.1:27017";
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(uri, {
@@ -58,6 +58,19 @@ async function run() {
     })
 
     //Review part
+    app.get('/reviews',async(req, res) => {
+      const id = req.query.id;
+      console.log(id);
+      let query = {};
+      
+      if (id) {
+        query = {service_id:id};
+      }
+      const cursor = reviewsCollection.find(query);
+      const result = await cursor.toArray();
+      res.send(result);
+    })
+
     app.post("/reviews",async(req, res) => {
       const newReview = req.body;
       const result = await reviewsCollection.insertOne(newReview);
