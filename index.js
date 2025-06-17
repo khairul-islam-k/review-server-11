@@ -12,9 +12,9 @@ app.use(express.json());
 
 
 
-const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.rodv5np.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
+//const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.rodv5np.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
- //const uri = "mongodb://127.0.0.1:27017";
+const uri = "mongodb://127.0.0.1:27017";
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(uri, {
@@ -32,14 +32,22 @@ async function run() {
 
     const servicesCollection = client.db('servicesdb').collection('services');
     const reviewsCollection = client.db('servicesdb').collection('reviews');
+    const partnersCollection = client.db('servicesdb').collection('partners');
 
     app.get('/services', async(req, res) => {
       const limit = req.query.limit;
       const cursor = servicesCollection.find();
       if (limit) {
-        cursor.limit(+ limit);
+        cursor.limit(+ limit); 
       }
       const result = await cursor.toArray();
+      res.send(result);
+    })
+
+    app.get('/services/myServices/:email',async(req, res) => {
+      const email = req.params.email;
+      const query = {user_email: email};
+      const result = await servicesCollection.find(query).toArray();
       res.send(result);
     })
 
@@ -52,8 +60,20 @@ async function run() {
 
     app.post('/services', async(req, res) => {
       const newService = req.body;
-      console.log(newService);
       const result = await servicesCollection.insertOne(newService);
+      res.send(result);
+    })
+
+    app.put('/services/:id',async(req, res) => {
+      const id = req.params.id;
+      const filter = {_id: new ObjectId(id)};
+      const service = req.body;
+      const updateDoc = {
+        $set: service
+      }
+
+      const options = {upsert: true};
+      const result = await servicesCollection.updateOne(filter,updateDoc,options);
       res.send(result);
     })
 
@@ -74,6 +94,13 @@ async function run() {
     app.post("/reviews",async(req, res) => {
       const newReview = req.body;
       const result = await reviewsCollection.insertOne(newReview);
+      res.send(result);
+    })
+
+    //partners
+    app.get('/partners',async(req,res) => {
+      const cursor = partnersCollection.find();
+      const result = await cursor.toArray();
       res.send(result);
     })
 
