@@ -77,10 +77,16 @@ async function run() {
       res.send(result);
     })
 
+    app.delete('/services/:id',async(req, res) => {
+      const id = req.params.id;
+      const query = {_id: new ObjectId(id)};
+      const result = await servicesCollection.deleteOne(query);
+      res.send(result);
+    })
+
     //Review part
     app.get('/reviews',async(req, res) => {
       const id = req.query.id;
-      console.log(id);
       let query = {};
       
       if (id) {
@@ -91,9 +97,41 @@ async function run() {
       res.send(result);
     })
 
+    app.get('/reviews/reviewId/:id',async(req, res) => {
+      const id = req.params.id;
+      const query = {_id: new ObjectId(id)};
+      const result = await reviewsCollection.findOne(query);
+      res.send(result);
+    })
+
+    app.get('/reviews/:email', async(req, res) => {
+      const email = req.params.email;
+      const query = {email};
+      const result = await reviewsCollection.find(query).toArray();
+      for (const review of result) {
+        const serviceId = review.service_id;
+        const serviceQuery = {_id: new ObjectId(serviceId)};
+        const service = await servicesCollection.findOne(serviceQuery);
+        review.serviceTitle = service.service_title;
+      }
+      res.send(result);
+    })
+
     app.post("/reviews",async(req, res) => {
       const newReview = req.body;
       const result = await reviewsCollection.insertOne(newReview);
+      res.send(result);
+    })
+    
+    app.put('/reviews/:id',async(req, res) => {
+      const id = req.params.id;
+      const filter = {_id: new ObjectId(id)};
+      const review = req.body;
+      const updateDoc = {
+        $set:review
+      }
+      const options = {upsert: true};
+      const result = await reviewsCollection.updateOne(filter,updateDoc,options);
       res.send(result);
     })
 
