@@ -59,6 +59,20 @@ async function run() {
       res.send(result);
     })
 
+    app.get('/highPrice', async(req, res) => {
+      const limit = req.query.limit;
+      const cursor = servicesCollection.find().sort({price: -1});
+      const result = await cursor.toArray();
+      res.send(result);
+    })
+
+    app.get('/lowPrice', async(req, res) => {
+      const limit = req.query.limit;
+      const cursor = servicesCollection.find().sort({price: +1});
+      const result = await cursor.toArray();
+      res.send(result);
+    })
+
     app.get('/services/myServices/:email',async(req, res) => {
       const email = req.params.email;
       const query = {user_email: email};
